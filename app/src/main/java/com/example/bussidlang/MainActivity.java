@@ -47,10 +47,17 @@ public class MainActivity extends Activity {
         root.addView(status);
 
         root.addView(makeButton("Indonesia + buka BUSSID", "id", true));
-        root.addView(makeButton("English + buka BUSSID", "en", true));
+        root.addView(makeButton("English (en) + buka BUSSID", "en", true));
+        root.addView(makeButton("English US (en-US) + buka BUSSID", "en-US", true));
+        root.addView(makeButton("English UK (en-GB) + buka BUSSID", "en-GB", true));
+        root.addView(makeButton("English Australia (en-AU) + buka BUSSID", "en-AU", true));
+        root.addView(makeButton("English India (en-IN) + buka BUSSID", "en-IN", true));
         root.addView(makeButton("Kembalikan ke bahasa HP", "", false));
 
-        setContentView(root);
+        android.widget.ScrollView sv = new android.widget.ScrollView(this);
+        sv.setFillViewport(true);
+        sv.addView(root);
+        setContentView(sv);
     }
 
     private Button makeButton(String label, final String tag, final boolean launch) {
