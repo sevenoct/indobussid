@@ -8,6 +8,9 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.LocaleList;
 import android.view.Gravity;
+import org.lsposed.hiddenapibypass.HiddenApiBypass;
+import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Method;
 import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -65,18 +68,26 @@ public class MainActivity extends Activity {
             return;
         }
         try {
+            HiddenApiBypass.addHiddenApiExemptions("");
             LocaleManager lm = getSystemService(LocaleManager.class);
             LocaleList list = tag.isEmpty()
                     ? LocaleList.getEmptyLocaleList()
                     : LocaleList.forLanguageTags(tag);
-            lm.setApplicationLocales(TARGET, list);
+            Method m = LocaleManager.class.getMethod(
+                    "setApplicationLocales", String.class, LocaleList.class);
+            m.invoke(lm, TARGET, list);
             status.setText(tag.isEmpty() ? "Bahasa BUSSID dikembalikan."
                     : "Bahasa BUSSID diset: " + tag);
-        } catch (SecurityException e) {
-            status.setText("Izin belum diberikan. Jalankan sekali lewat ADB:\n\n" + GRANT_CMD);
+        } catch (InvocationTargetException e) {
+            Throwable c = e.getCause();
+            if (c instanceof SecurityException) {
+                status.setText("Izin belum diberikan. Jalankan sekali lewat ADB:\n\n" + GRANT_CMD);
+            } else {
+                status.setText("Gagal: " + c);
+            }
             return;
         } catch (Exception e) {
-            status.setText("Gagal: " + e.getMessage());
+            status.setText("Gagal: " + e);
             return;
         }
 
